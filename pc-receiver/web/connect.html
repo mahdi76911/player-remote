@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect a phone</title>
+<link rel="icon" href="/icon.png">
+<style>
+  :root {
+    --bg: #0E0F13; --surface: #1A1C22; --surface-high: #2B2E37;
+    --text: #F2F3F5; --muted: #8A8F9C; --accent: #FF8A3D; --ok: #3DDC84;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 32px 16px;
+  }
+  main { width: 100%; max-width: 860px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border-radius: 22px; padding: 24px; }
+  .card h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; font-weight: 600; }
+  .qr { background: #fff; border-radius: 16px; padding: 14px; width: 248px; height: 248px; margin: 0 auto 16px; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .url { font: 14px/1.4 Consolas, monospace; color: var(--muted); text-align: center; word-break: break-all; margin-bottom: 16px; }
+  ol { margin: 0; padding-left: 20px; color: var(--text); }
+  ol li { margin: 6px 0; }
+  ol b { color: var(--accent); font-weight: 600; }
+  .code { font: 600 44px/1 Consolas, monospace; letter-spacing: .06em; text-align: center; padding: 26px 0 30px; color: var(--accent); }
+  .addr { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: -4px 0 16px; }
+  .addr button { background: var(--surface-high); color: var(--muted); border: 0; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .addr button.on { color: var(--text); outline: 1.5px solid var(--accent); }
+  details { margin-top: 16px; background: var(--surface); border-radius: 22px; padding: 18px 24px; }
+  summary { cursor: pointer; color: var(--muted); }
+  details p { margin: 10px 0 0; color: var(--muted); }
+  details b { color: var(--text); font-weight: 600; }
+  .warn { display: flex; align-items: center; gap: 16px; background: #3A2412; border: 1px solid var(--accent); border-radius: 18px;
+          padding: 14px 18px; margin: -12px 0 16px; }
+  .warn[hidden] { display: none; }
+  .warn span { flex: 1; }
+  .warn button { background: var(--accent); color: #1A0E05; border: 0; border-radius: 12px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  .actions { margin-top: 16px; display: flex; justify-content: flex-end; }
+  .ghost { background: none; border: 0; color: var(--accent); font: inherit; cursor: pointer; padding: 8px 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect a phone to <span id="pc"></span></h1>
+  <p class="sub">The phone and this PC must be on the same Wi‑Fi network (or the phone joins this PC's hotspot).</p>
+
+  <div class="warn" id="fw" hidden>
+    <span><b>Windows Firewall is blocking phones.</b> Allow Player Remote once (Windows will ask for permission).</span>
+    <button id="fwBtn">Allow</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>iPhone · any phone · browser</h2>
+      <div class="qr" id="qr"></div>
+      <div class="addr" id="addr"></div>
+      <div class="url" id="url"></div>
+      <ol>
+        <li>Point the phone's <b>camera</b> at the code and open the link.</li>
+        <li>iPhone: tap <b>Share → Add to Home Screen</b> so it opens like an app.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Android app (Wi‑Fi)</h2>
+      <div class="code" id="code"></div>
+      <ol>
+        <li>In <b>Player Remote</b>, tap the bar at the top.</li>
+        <li>Pick <b><span class="pcname"></span> · Wi‑Fi</b>.</li>
+        <li>Enter this pairing code once.</li>
+      </ol>
+    </section>
+  </div>
+
+  <details>
+    <summary>Phone can't connect?</summary>
+    <p><b>Windows Firewall:</b> the first time, Windows asks whether Player Remote may use the network. Allow it.
+      If your Wi‑Fi is set to <b>Public</b>, tick Public too, or set the network to <b>Private</b> in
+      Settings → Network &amp; Internet → Wi‑Fi → your network.</p>
+    <p><b>Wrong address:</b> if the PC has several network adapters, try another address above the link.</p>
+    <p><b>No router?</b> Turn on Settings → Network &amp; Internet → Mobile hotspot and connect the phone to it.</p>
+  </details>
+
+  <div class="actions">
+    <button class="ghost" id="newcode">Make a new pairing code</button>
+  </div>
+</main>
+
+<script src="/qrcode.js"></script>
+<script>
+  var DATA = /*DATA*/null;
+  var current = DATA.addresses[0] || "localhost";
+
+  function render() {
+    var url = "http://" + current + ":" + DATA.port + "/#k=" + DATA.token;
+    var qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    document.getElementById("url").textContent = url;
+    var box = document.getElementById("addr");
+    box.innerHTML = "";
+    if (DATA.addresses.length > 1) {
+      DATA.addresses.forEach(function (ip) {
+        var b = document.createElement("button");
+        b.textContent = ip;
+        b.className = ip === current ? "on" : "";
+        b.onclick = function () { current = ip; render(); };
+        box.appendChild(b);
+      });
+    }
+  }
+
+  document.getElementById("pc").textContent = DATA.name;
+  document.querySelectorAll(".pcname").forEach(function (e) { e.textContent = DATA.name; });
+  document.getElementById("code").textContent = DATA.code;
+  render();
+
+  document.getElementById("fw").hidden = DATA.firewall;
+  document.getElementById("fwBtn").onclick = function () {
+    this.disabled = true;
+    this.textContent = "Waiting…";
+    fetch("/connect/firewall", { method: "POST", headers: { "X-Local": "1" } }).then(function () { location.reload(); });
+  };
+
+  document.getElementById("newcode").onclick = function () {
+    if (!confirm("Make a new pairing code? Phones that are already paired will need to scan or enter it again.")) return;
+    fetch("/connect/newcode", { method: "POST", headers: { "X-Local": "1" } }).then(function () { location.reload(); });
+  };
+</script>
+</body>
+</html>

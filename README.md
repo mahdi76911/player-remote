@@ -1,0 +1,106 @@
+# Player Remote
+
+Minimal phone remote for **VLC** and **KMPlayer** on a Windows PC.
+
+| Phone | Connection | PC software |
+|---|---|---|
+| Android 9+, firmware has the Bluetooth keyboard (HID device) profile | Bluetooth: phone acts as a keyboard with media keys | None |
+| Any other Android 9+ phone | Bluetooth or Wi‑Fi to the receiver | `PlayerRemote.exe` |
+| **iPhone**, or any phone or tablet with a browser | Wi‑Fi: web remote served by the receiver | `PlayerRemote.exe` |
+
+The app picks the Bluetooth mode automatically. The connect list shows both Bluetooth and Wi‑Fi PCs.
+
+## Download
+
+Get both files from [Releases](https://github.com/mahdi76911/player-remote/releases/latest):
+
+- **`PlayerRemote.apk`**: the Android app. Allow "Install unknown apps" for your browser or file manager when asked.
+- **`PlayerRemote.exe`**: the PC receiver. No installer; put it anywhere and run it. It isn't code-signed, so Windows SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
+
+iPhone needs nothing to download. It uses the web remote served by `PlayerRemote.exe`.
+
+## The PC receiver
+
+Run `pc-receiver\PlayerRemote.exe`. An orange icon appears in the tray. Right-click it for these options:
+
+- **Connect a phone…** opens a page with a **QR code** (for iPhone and browsers) and the **pairing code** (for the Android app's Wi‑Fi mode).
+- **Allow through Windows Firewall…** lets phones on your network reach the PC. Windows asks once for admin permission.
+- **Start with Windows**.
+
+Everything over Wi‑Fi requires the pairing code. The connect page can make a new code, which un-pairs all phones.
+
+| Port | Used for |
+|---|---|
+| TCP 8765 | Web remote (iPhone / browser) |
+| TCP 8766 | Android app over Wi‑Fi |
+| UDP 8767 | Android app finding the PC |
+
+The phone and PC must be on the same network. With no router, turn on Windows **Mobile hotspot** and connect the phone to it.
+
+## Setup
+
+**iPhone (or any browser):** on the PC, open **Connect a phone…**. Scan the QR code with the iPhone camera. In Safari, tap **Share → Add to Home Screen**.
+
+**Android app over Wi‑Fi:** tap the top bar → **PCNAME · Wi‑Fi** → enter the pairing code once.
+
+**Android app over Bluetooth:** pair the phone and PC once (in the app: top bar → **Pair a new PC (Bluetooth)**, then on the PC: **Settings → Bluetooth & devices → Add device**). Then pick **PCNAME · Bluetooth**.
+
+The Android app reconnects to the last PC by itself whenever you open it.
+
+## Controls
+
+| Button | VLC | KMPlayer |
+|---|---|---|
+| Play / Pause | Space | Space |
+| Seek back / forward (hold to repeat) | Alt+← / Alt+→ (10 s) | ← / → (5 s) |
+| Previous / Next | P / N | Page Up / Page Down |
+| Fullscreen | F | Enter |
+| **PC** volume −, mute, + (hold to repeat) | Windows media keys | Windows media keys |
+| **Player** volume −, mute, + (hold to repeat) | Ctrl+↓ · M · Ctrl+↑ | ↓ · M · ↑ |
+
+The phone's own volume buttons also change the PC volume while the app is open and connected. To change the Player volume keys, go to Advanced → **Edit keys**; they're listed at the top.
+
+### Advanced mode
+
+Tap the sliders button next to the player switch. You get extra controls, each showing its key:
+
+| Group | VLC | KMPlayer |
+|---|---|---|
+| Subtitle delay − / + (hold to repeat) | G / H | [ / ] |
+| Subtitle track · on/off | V · – | – · Alt+X |
+| Audio delay − / + · audio track | J / K · B | not set |
+| Speed slower · normal · faster | [ · = · ] | X · Z · C |
+| Big jump back / forward | Ctrl+← / Ctrl+→ (1 min) | Ctrl+← / Ctrl+→ (30 s) |
+| Prev · Stop · Next · Fullscreen | P · S · N · F | PgUp · – · PgDn · Enter |
+| Aspect ratio · Snapshot | A · Shift+S | – · Ctrl+E |
+
+Not every default is confirmed for every player version. To change one, tap **Edit keys**, tap the button, and type the shortcut, e.g. `Alt+L` or `]`. Each player keeps its own key settings. "–" means there's no default; tap the button to set one.
+
+Where key changes are saved: the Android app keeps them on the phone. The web remote saves them on the PC (`%APPDATA%\BTRemote\settings.txt`), so every browser sees the same keys.
+
+Keystrokes go to the window that has focus, so click the player window once before you start.
+
+## Security
+
+- **Wi‑Fi:** every command needs the 8-character pairing code (about a trillion combinations). After 10 wrong codes, that device is blocked for a minute. The QR code page and "new code" only work on the PC itself.
+- **Firewall:** the allow rule only covers `PlayerRemote.exe`. Your router blocks the internet from reaching it unless you set up port forwarding.
+- **Bluetooth:** only devices paired with the PC can connect.
+- **Limits:** Wi‑Fi traffic isn't encrypted, so someone on the same network who records it could see the code. Anyone with the code can press almost any key on your PC, not just player keys. Use it on networks you trust; on public Wi‑Fi, exit the receiver, and make a new code if you already used it there.
+- **Revoking access:** make a new pairing code on the connect page. Every phone then has to pair again.
+
+## Troubleshooting
+
+The receiver writes a log to `%TEMP%\PlayerRemote.log`. It records the status and every command it receives.
+
+## Build
+
+```bash
+./build_apk.sh                    # APK: Git Bash, uses SDK build-tools 30.0.3 + JDK 11, no internet
+pc-receiver\build_receiver.cmd    # Receiver: uses the C# compiler built into Windows
+```
+
+The Gradle files are for opening the project in Android Studio. Gradle needs to reach `dl.google.com` to download its dependencies.
+
+## License
+
+[MIT](LICENSE). The QR code generator in `pc-receiver/web/qrcode.js` is © 2009 Kazuhiko Arase, also MIT.

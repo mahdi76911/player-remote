@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Player Remote">
+<meta name="theme-color" content="#0E0F13">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<title>Player Remote</title>
+<style>
+  :root {
+    --bg: #0E0F13; --surface: #1A1C22; --surface-high: #2B2E37; --ripple: rgba(255,255,255,.12);
+    --text: #F2F3F5; --muted: #8A8F9C; --accent: #FF8A3D; --on-accent: #1A0E05;
+    --ok: #3DDC84; --wait: #FFC247; --off: #5A5F6B; --bad: #FF5A5F;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overscroll-behavior: none; }
+  body {
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  main {
+    height: 100vh; height: 100dvh; max-width: 480px; margin: 0 auto;
+    display: flex; flex-direction: column;
+    padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: none; }
+  svg { width: 100%; height: 100%; fill: currentColor; display: block; pointer-events: none; }
+
+  .pill { background: var(--surface); border-radius: 26px; }
+  .status { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px 0 20px; width: 100%; text-align: left; touch-action: manipulation; }
+  .status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--off); flex: none; transition: background .2s; }
+  .status .text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status .icon { width: 22px; height: 22px; color: var(--muted); flex: none; }
+
+  .top { display: flex; gap: 10px; margin-top: 12px; height: 48px; }
+  .seg { flex: 1; display: flex; padding: 4px; }
+  .seg button { flex: 1; border-radius: 22px; color: var(--muted); font-weight: 600; font-size: 14px; touch-action: manipulation; }
+  .seg button.on { background: var(--surface-high); color: var(--text); }
+  .round { border-radius: 50%; background: var(--surface); color: var(--text); flex: none; transition: transform .08s, background .15s; }
+  .round.down, .key.down, .vol button.down { background: var(--surface-high); transform: scale(.96); }
+  #advBtn { width: 48px; height: 48px; padding: 13px; color: var(--muted); touch-action: manipulation; }
+  #advBtn.on { color: var(--accent); }
+
+  #controls { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .2s; }
+  .offline #controls, .offline .vol { opacity: .35; }
+  .transport { display: flex; align-items: center; gap: 26px; }
+  .mid { width: 76px; height: 76px; padding: 22px; }
+  .big { width: 124px; height: 124px; padding: 36px; background: var(--accent); color: var(--on-accent); }
+  .big.down { background: #E8762C; }
+  .secondary { display: flex; gap: 40px; margin-top: 40px; }
+  .small { width: 60px; height: 60px; padding: 17px; color: var(--muted); }
+
+  .adv-on #controls { justify-content: flex-start; }
+  .adv-on .transport { margin-top: 20px; gap: 22px; }
+  .adv-on .mid { width: 64px; height: 64px; padding: 19px; }
+  .adv-on .big { width: 92px; height: 92px; padding: 27px; }
+  .adv-on .secondary { display: none; }
+  #adv { display: none; width: 100%; flex: 1; min-height: 0; overflow-y: auto; margin-top: 16px; padding-bottom: 12px;
+         -webkit-mask-image: linear-gradient(transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+                 mask-image: linear-gradient(transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%); }
+  #adv { scrollbar-width: none; }
+  #adv::-webkit-scrollbar { display: none; }
+  .adv-on #adv { display: block; }
+  .adv-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px 0; color: var(--muted); font-size: 13px; }
+  .adv-head button { color: var(--accent); font-size: 14px; padding: 8px 12px; border-radius: 16px; touch-action: manipulation; }
+  .sec { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 14px 4px 6px; }
+  .row { display: flex; gap: 6px; }
+  .key { flex: 1; min-width: 0; height: 58px; border-radius: 16px; background: var(--surface); display: flex; flex-direction: column;
+         align-items: center; justify-content: center; touch-action: pan-y; transition: transform .08s, background .15s; }
+  .key b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .key small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92%; }
+  .key.unset { opacity: .5; }
+  .editing .key { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .editing .key small { color: var(--accent); }
+
+  .vol { display: flex; align-items: center; height: 58px; padding: 5px; margin-top: 8px; }
+  .vol .lbl { width: 72px; flex: none; text-align: center; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .vol button { flex: 1; height: 100%; border-radius: 22px; padding: 14px; transition: transform .08s, background .15s; }
+
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .sheet[hidden] { display: none; }
+  .card { background: var(--surface); border-radius: 22px; padding: 22px; width: 100%; max-width: 420px; -webkit-user-select: text; user-select: text; }
+  .card h2 { margin: 0 0 10px; font-size: 19px; font-weight: 600; }
+  .card p { margin: 8px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .card input { width: 100%; margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--surface-high); background: var(--bg);
+                color: var(--text); font: 18px/1.2 ui-monospace, Menlo, Consolas, monospace; outline: none; text-transform: none; }
+  .card input:focus { border-color: var(--accent); }
+  .card .err { color: var(--bad); min-height: 18px; font-size: 13px; }
+  .card .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  .card .btns button { padding: 10px 14px; border-radius: 12px; color: var(--accent); font-weight: 600; touch-action: manipulation; }
+  .card .btns .primary { background: var(--accent); color: var(--on-accent); }
+  .card .btns .left { margin-right: auto; }
+</style>
+</head>
+<body class="offline">
+<main>
+  <button class="pill status" id="status">
+    <span class="dot" id="dot"></span><span class="text" id="statusText">Connecting…</span>
+    <span class="icon"><svg viewBox="0 0 24 24"><path d="M1,9l2,2c4.97,-4.97 13.03,-4.97 18,0l2,-2C16.93,2.93 7.08,2.93 1,9zM9,17l3,3 3,-3c-1.65,-1.66 -4.34,-1.66 -6,0zM5,13l2,2c2.76,-2.76 7.24,-2.76 10,0l2,-2C15.14,9.14 8.87,9.14 5,13z"/></svg></span>
+  </button>
+
+  <div class="top">
+    <div class="pill seg" id="seg"><button data-p="0">VLC</button><button data-p="1">KMPlayer</button></div>
+    <button class="round" id="advBtn" aria-label="Advanced controls"><svg viewBox="0 0 24 24"><path d="M3,17v2h6v-2H3zM3,5v2h10V5H3zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2H3v2h4v2h2V9H7zM21,13v-2H11v2h10zM15,9h2V7h4V5h-4V3h-2v6z"/></svg></button>
+  </div>
+
+  <section id="controls">
+    <div class="transport">
+      <button class="round mid" id="rew" aria-label="Seek back"><svg viewBox="0 0 24 24"><path d="M11,18V6l-8.5,6 8.5,6zM11.5,12l8.5,6V6l-8.5,6z"/></svg></button>
+      <button class="round big" id="play" aria-label="Play / Pause"><svg viewBox="0 0 24 24"><path d="M2,5v14l9,-7z M14,5h3v14h-3z M19.5,5h3v14h-3z"/></svg></button>
+      <button class="round mid" id="fwd" aria-label="Seek forward"><svg viewBox="0 0 24 24"><path d="M4,18l8.5,-6L4,6v12zM13,6v12l8.5,-6L13,6z"/></svg></button>
+    </div>
+    <div class="secondary">
+      <button class="round small" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6,6h2v12H6zM9.5,12l8.5,6V6z"/></svg></button>
+      <button class="round small" id="fs" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M7,14H5v5h5v-2H7v-3zM5,10h2V7h3V5H5v5zM17,17h-3v2h5v-5h-2v3zM14,5v2h3v3h2V5h-5z"/></svg></button>
+      <button class="round small" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z"/></svg></button>
+    </div>
+    <div id="adv"></div>
+  </section>
+
+  <div class="pill vol">
+    <span class="lbl">PC</span>
+    <button id="volDown" aria-label="PC volume down"><svg viewBox="0 0 24 24"><path d="M18.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM5,9v6h4l5,5V4L9,9H5z"/></svg></button>
+    <button id="mute" aria-label="PC mute"><svg viewBox="0 0 24 24"><path d="M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v2.21l2.45,2.45c0.03,-0.2 0.05,-0.41 0.05,-0.63zM19,12c0,0.94 -0.2,1.82 -0.54,2.64l1.51,1.51C20.63,14.91 21,13.5 21,12c0,-4.28 -2.99,-7.86 -7,-8.77v2.06c2.89,0.86 5,3.54 5,6.71zM4.27,3L3,4.27 7.73,9H3v6h4l5,5v-6.73l4.25,4.25c-0.67,0.52 -1.42,0.93 -2.25,1.18v2.06c1.38,-0.31 2.63,-0.95 3.69,-1.81L19.73,21 21,19.73l-9,-9L4.27,3zM12,4L9.91,6.09 12,8.18V4z"/></svg></button>
+    <button id="volUp" aria-label="PC volume up"><svg viewBox="0 0 24 24"><path d="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z"/></svg></button>
+  </div>
+  <div class="pill vol">
+    <span class="lbl">Player</span>
+    <button id="pVolDown" aria-label="Player volume down"><svg viewBox="0 0 24 24"><path d="M18.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM5,9v6h4l5,5V4L9,9H5z"/></svg></button>
+    <button id="pMute" aria-label="Player mute"><svg viewBox="0 0 24 24"><path d="M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v2.21l2.45,2.45c0.03,-0.2 0.05,-0.41 0.05,-0.63zM19,12c0,0.94 -0.2,1.82 -0.54,2.64l1.51,1.51C20.63,14.91 21,13.5 21,12c0,-4.28 -2.99,-7.86 -7,-8.77v2.06c2.89,0.86 5,3.54 5,6.71zM4.27,3L3,4.27 7.73,9H3v6h4l5,5v-6.73l4.25,4.25c-0.67,0.52 -1.42,0.93 -2.25,1.18v2.06c1.38,-0.31 2.63,-0.95 3.69,-1.81L19.73,21 21,19.73l-9,-9L4.27,3zM12,4L9.91,6.09 12,8.18V4z"/></svg></button>
+    <button id="pVolUp" aria-label="Player volume up"><svg viewBox="0 0 24 24"><path d="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z"/></svg></button>
+  </div>
+</main>
+
+<div class="sheet" id="pairSheet" hidden>
+  <form class="card" id="pairForm">
+    <h2>Pair with your PC</h2>
+    <p>On the PC, right-click the orange <b>Player Remote</b> tray icon → <b>Connect a phone…</b> and scan the QR code with the camera.</p>
+    <p>Or type the pairing code shown there:</p>
+    <input id="pairInput" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="err" id="pairErr"></div>
+    <div class="btns"><button type="submit" class="primary">Connect</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="editSheet" hidden>
+  <form class="card" id="editForm">
+    <h2 id="editTitle"></h2>
+    <input id="editInput" placeholder="e.g.  ]   Ctrl+E   Shift+Left" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="err" id="editErr"></div>
+    <p>Type the shortcut the player uses for this. Modifiers: Ctrl, Shift, Alt. Keys: letters, digits,
+      - = [ ] ; ' , . / \ `, Space, Enter, Esc, Tab, Left, Right, Up, Down, PgUp, PgDn, Home, End, Insert, Delete, F1–F12.
+      Leave empty to clear.</p>
+    <div class="btns">
+      <button type="button" class="left" id="editDefault">Default</button>
+      <button type="button" id="editCancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</div>
+
+<script>
+"use strict";
+// ---- Keys (HID usage codes, same as the Android app) ------------------------------
+var CTRL = 1, SHIFT = 2, ALT = 4;
+var K = { SPACE: 0x2C, ENTER: 0x28, LEFT: 0x50, RIGHT: 0x4F, PGUP: 0x4B, PGDN: 0x4E, F: 0x09, N: 0x11, P: 0x13 };
+var MEDIA = { MUTE: 0xE2, UP: 0xE9, DOWN: 0xEA };
+
+var KEYS = {}, PRETTY = {};
+(function () {
+  function key(name, usage, pretty) { KEYS[name] = usage; if (!(usage in PRETTY)) PRETTY[usage] = pretty || name.toUpperCase(); }
+  for (var c = 0; c < 26; c++) key(String.fromCharCode(97 + c), 0x04 + c);
+  for (var d = 1; d <= 9; d++) key(String(d), 0x1D + d);
+  key("0", 0x27);
+  var punct = { "-": 0x2D, "=": 0x2E, "[": 0x2F, "]": 0x30, "\\": 0x31, ";": 0x33, "'": 0x34, "`": 0x35, ",": 0x36, ".": 0x37, "/": 0x38 };
+  for (var p in punct) key(p, punct[p]);
+  [["space", 0x2C, "Space"], ["enter", 0x28, "Enter"], ["esc", 0x29, "Esc"], ["backspace", 0x2A, "Backspace"], ["tab", 0x2B, "Tab"],
+   ["insert", 0x49, "Insert"], ["home", 0x4A, "Home"], ["pgup", 0x4B, "PgUp"], ["pageup", 0x4B], ["delete", 0x4C, "Delete"], ["del", 0x4C],
+   ["end", 0x4D, "End"], ["pgdn", 0x4E, "PgDn"], ["pagedown", 0x4E], ["right", 0x4F, "Right"], ["left", 0x50, "Left"],
+   ["down", 0x51, "Down"], ["up", 0x52, "Up"]].forEach(function (k) { key(k[0], k[1], k[2]); });
+  for (var f = 1; f <= 12; f++) key("f" + f, 0x39 + f, "F" + f);
+})();
+
+function parseShortcut(text) {
+  var parts = String(text || "").trim().split("+");
+  if (!parts[0]) return null;
+  var mods = 0;
+  for (var i = 0; i < parts.length - 1; i++) {
+    var m = parts[i].trim().toLowerCase();
+    if (m === "ctrl" || m === "control") mods |= CTRL;
+    else if (m === "shift") mods |= SHIFT;
+    else if (m === "alt") mods |= ALT;
+    else return null;
+  }
+  var usage = KEYS[parts[parts.length - 1].trim().toLowerCase()];
+  return usage === undefined ? null : { mods: mods, usage: usage };
+}
+
+function formatShortcut(s) {
+  return (s.mods & CTRL ? "Ctrl+" : "") + (s.mods & SHIFT ? "Shift+" : "") + (s.mods & ALT ? "Alt+" : "") + PRETTY[s.usage];
+}
+
+// [id, label, VLC default, KMPlayer default, hold-to-repeat] – same table as Keymap.java
+// A section's third item = only listed while editing keys (its buttons live elsewhere on screen).
+var SECTIONS = [
+  ["Player volume (bottom row)", [["pvol_down", "Vol −", "Ctrl+Down", "Down", 1], ["pvol_mute", "Mute", "M", "M"], ["pvol_up", "Vol +", "Ctrl+Up", "Up", 1]], true],
+  ["Subtitles", [["sub_minus", "Delay −", "G", "[", 1], ["sub_plus", "Delay +", "H", "]", 1], ["sub_track", "Track", "V", ""], ["sub_toggle", "On / Off", "", "Alt+X"]]],
+  ["Audio", [["audio_minus", "Delay −", "J", "", 1], ["audio_plus", "Delay +", "K", "", 1], ["audio_track", "Track", "B", ""]]],
+  ["Speed", [["speed_down", "Slower", "[", "X"], ["speed_reset", "Normal", "=", "Z"], ["speed_up", "Faster", "]", "C"]]],
+  ["Big jump", [["jump_back", "Back", "Ctrl+Left", "Ctrl+Left", 1], ["jump_fwd", "Forward", "Ctrl+Right", "Ctrl+Right", 1]]],
+  ["Playback", [["prev", "Previous", "P", "PgUp"], ["stop", "Stop", "S", ""], ["next", "Next", "N", "PgDn"], ["fullscreen", "Fullscreen", "F", "Enter"]]],
+  ["Video", [["aspect", "Aspect", "A", ""], ["snapshot", "Snapshot", "Shift+S", "Ctrl+E"]]]
+];
+
+// ---- State ------------------------------------------------------------------------
+function load(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+
+var token = (function () {
+  var m = /[#&]k=([A-Za-z0-9-]+)/.exec(location.hash);
+  if (m) { store("k", m[1]); return m[1]; }
+  return load("k", "");
+})();
+var profile = +load("profile", "0");
+var advanced = load("advanced", "0") === "1";
+var editing = false;
+var overrides = {};
+var pcName = "";
+
+var $ = function (id) { return document.getElementById(id); };
+
+// ---- Talking to the PC ------------------------------------------------------------
+function api(path, body) {
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+  return fetch(path, { method: "POST", headers: { "X-Key": token }, body: body || "", cache: "no-store", signal: ctl && ctl.signal })
+    .then(function (r) {
+      clearTimeout(timer);
+      if (r.status === 401) { setStatus("badcode"); throw new Error("401"); }
+      if (r.status === 429) { setStatus("blocked"); throw new Error("429"); }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r;
+    }, function (e) { clearTimeout(timer); setStatus("offline"); throw e; });
+}
+
+function hello() {
+  if (!token) { setStatus("nocode"); return; }
+  if (state !== "online") setStatus("connecting");
+  api("/api/hello").then(function (r) { return r.json(); }).then(function (j) {
+    pcName = j.name;
+    overrides = j.keys || {};
+    setStatus("online");
+    renderAdvanced();
+  }).catch(function () { });
+}
+
+var queue = Promise.resolve();
+function sendLine(line) {
+  if (!token) { showPair(); return; }
+  queue = queue.then(function () {
+    return api("/api/cmd", line).then(function () { if (state !== "online") hello(); });
+  }).catch(function () { });
+}
+function key(mods, usage) { sendLine("K " + mods + " " + usage); }
+function media(usage) { sendLine("M " + usage); }
+
+var state = "connecting";
+function setStatus(s) {
+  state = s;
+  var dot = { online: "var(--ok)", connecting: "var(--wait)", offline: "var(--off)", badcode: "var(--bad)", blocked: "var(--bad)", nocode: "var(--off)" }[s];
+  var text = {
+    online: pcName, connecting: "Connecting…", offline: "Can't reach the PC — tap to retry",
+    badcode: "Pairing code changed — tap to pair", blocked: "Too many wrong codes — wait a minute", nocode: "Not paired — tap to pair"
+  }[s];
+  $("dot").style.background = dot;
+  $("statusText").textContent = text;
+  document.body.classList.toggle("offline", s !== "online");
+  if (s === "badcode" || s === "nocode") showPair();
+}
+
+setInterval(function () { if (!document.hidden && token) hello(); }, 10000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) hello(); });
+$("status").addEventListener("click", function () { if (state === "badcode" || state === "nocode") showPair(); else hello(); });
+
+// ---- Buttons ----------------------------------------------------------------------
+function buzz() { if (navigator.vibrate) navigator.vibrate(8); }
+
+/**
+ * immediate: fire on touch-down (main buttons, can't scroll).
+ * deferred:  fire on release unless the touch became a scroll; holding starts repeating.
+ */
+function bindPress(el, fire, repeat, deferred) {
+  var timer = null, fired = false, active = false;
+  function loop() { if (!fired) buzz(); fired = true; fire(); if (repeat) timer = setTimeout(loop, repeat); }
+  function clear() { clearTimeout(timer); timer = null; active = false; el.classList.remove("down"); }
+  el.addEventListener("pointerdown", function (e) {
+    if (e.button) return;
+    active = true; fired = false;
+    el.classList.add("down");
+    if (!deferred) { loop(); clearTimeout(timer); if (repeat) timer = setTimeout(loop, 450); }
+    else if (repeat) timer = setTimeout(loop, 400);
+  });
+  el.addEventListener("pointerup", function () {
+    if (!active) return;
+    var wasFired = fired;
+    clear();
+    if (deferred && !wasFired) { buzz(); fire(); }
+  });
+  el.addEventListener("pointercancel", clear);
+  el.addEventListener("pointerleave", function () { if (!deferred) clear(); });
+  el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+}
+
+function vlc() { return profile === 0; }
+bindPress($("play"), function () { key(0, K.SPACE); });
+bindPress($("rew"), function () { key(vlc() ? ALT : 0, K.LEFT); }, 300);   // VLC: Alt+← 10 s, KMPlayer: ← 5 s
+bindPress($("fwd"), function () { key(vlc() ? ALT : 0, K.RIGHT); }, 300);
+bindPress($("prev"), function () { key(0, vlc() ? K.P : K.PGUP); });
+bindPress($("next"), function () { key(0, vlc() ? K.N : K.PGDN); });
+bindPress($("fs"), function () { key(0, vlc() ? K.F : K.ENTER); });
+bindPress($("volDown"), function () { media(MEDIA.DOWN); }, 110);
+bindPress($("volUp"), function () { media(MEDIA.UP); }, 110);
+bindPress($("mute"), function () { media(MEDIA.MUTE); });
+
+function action(id) {
+  for (var i = 0; i < SECTIONS.length; i++)
+    for (var j = 0; j < SECTIONS[i][1].length; j++) if (SECTIONS[i][1][j][0] === id) return SECTIONS[i][1][j];
+}
+function sendAction(id) { var s = parseShortcut(shortcutText(action(id))); if (s) key(s.mods, s.usage); }
+bindPress($("pVolDown"), function () { sendAction("pvol_down"); }, 150);
+bindPress($("pVolUp"), function () { sendAction("pvol_up"); }, 150);
+bindPress($("pMute"), function () { sendAction("pvol_mute"); });
+
+// ---- Player + advanced mode -------------------------------------------------------
+function renderTop() {
+  Array.prototype.forEach.call($("seg").children, function (b) { b.classList.toggle("on", +b.dataset.p === profile); });
+  $("advBtn").classList.toggle("on", advanced);
+  document.body.classList.toggle("adv-on", advanced);
+  document.body.classList.toggle("editing", editing);
+}
+$("seg").addEventListener("click", function (e) {
+  var p = e.target.dataset && e.target.dataset.p;
+  if (p === undefined) return;
+  profile = +p; store("profile", p); renderTop(); renderAdvanced();
+});
+$("advBtn").addEventListener("click", function () {
+  advanced = !advanced; editing = false; store("advanced", advanced ? "1" : "0"); renderTop(); renderAdvanced();
+});
+
+function shortcutText(a) {
+  var id = profile + "." + a[0];
+  return id in overrides ? overrides[id] : a[2 + profile];
+}
+
+function renderAdvanced() {
+  var box = $("adv");
+  box.innerHTML = "";
+  if (!advanced) return;
+  var head = document.createElement("div");
+  head.className = "adv-head";
+  head.innerHTML = "<span></span><button></button>";
+  head.firstChild.textContent = editing ? "Tap a button to change its key" : "Advanced";
+  head.lastChild.textContent = editing ? "Done" : "Edit keys";
+  head.lastChild.addEventListener("click", function () { editing = !editing; renderTop(); renderAdvanced(); });
+  box.appendChild(head);
+
+  SECTIONS.forEach(function (sec) {
+    if (sec[2] && !editing) return;
+    var title = document.createElement("div");
+    title.className = "sec";
+    title.textContent = sec[0];
+    box.appendChild(title);
+    var row = document.createElement("div");
+    row.className = "row";
+    sec[1].forEach(function (a) {
+      var sc = parseShortcut(shortcutText(a));
+      var b = document.createElement("button");
+      b.className = "key" + (sc || editing ? "" : " unset");
+      b.innerHTML = "<b></b><small></small>";
+      b.firstChild.textContent = a[1];
+      b.lastChild.textContent = sc ? formatShortcut(sc) : "tap to set";
+      b.setAttribute("aria-label", sec[0] + " " + a[1] + ", " + b.lastChild.textContent);
+      if (editing || !sc) bindPress(b, function () { openEditor(sec[0], a); }, 0, true);
+      else bindPress(b, function () { var s = parseShortcut(shortcutText(a)); if (s) key(s.mods, s.usage); }, a[4] ? 250 : 0, true);
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+}
+
+// ---- Key editor -------------------------------------------------------------------
+var editing_action = null;
+function openEditor(section, a) {
+  editing_action = a;
+  $("editTitle").textContent = section + " · " + a[1] + " (" + (vlc() ? "VLC" : "KMPlayer") + ")";
+  $("editInput").value = shortcutText(a);
+  $("editErr").textContent = "";
+  $("editSheet").hidden = false;
+  setTimeout(function () { $("editInput").focus(); $("editInput").select(); }, 50);
+}
+function closeEditor() { $("editSheet").hidden = true; $("editInput").blur(); }
+function saveKey(body, id, value) {
+  api("/api/key", body).then(function () {
+    if (value === null) delete overrides[id]; else overrides[id] = value;
+    closeEditor(); renderAdvanced();
+  }).catch(function () { $("editErr").textContent = "Couldn't save — is the PC reachable?"; });
+}
+$("editForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var text = $("editInput").value.trim();
+  var sc = parseShortcut(text);
+  if (text && !sc) { $("editErr").textContent = "Not a shortcut I understand"; return; }
+  var id = profile + "." + editing_action[0];
+  var value = sc ? formatShortcut(sc) : "";
+  saveKey("set\t" + id + "\t" + value, id, value);
+});
+$("editDefault").addEventListener("click", function () {
+  var id = profile + "." + editing_action[0];
+  saveKey("reset\t" + id, id, null);
+});
+$("editCancel").addEventListener("click", closeEditor);
+
+// ---- Pairing ----------------------------------------------------------------------
+function showPair() {
+  $("pairErr").textContent = state === "badcode" && token ? "That code no longer works. Scan the new QR code or type the new code." : "";
+  $("pairSheet").hidden = false;
+}
+$("pairForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var code = $("pairInput").value.replace(/[\s-]/g, "").toUpperCase();
+  if (code.length !== 8) { $("pairErr").textContent = "The code has 8 letters and digits, like K7QM-3XPA."; return; }
+  token = code;
+  store("k", code);
+  history.replaceState(null, "", "#k=" + code); // so "Add to Home Screen" keeps it
+  api("/api/hello").then(function () { $("pairSheet").hidden = true; $("pairInput").blur(); hello(); })
+    .catch(function () { $("pairErr").textContent = state === "offline" ? "Can't reach the PC. Same Wi-Fi?" : "That code didn't work."; });
+});
+
+renderTop();
+renderAdvanced();
+hello();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+# signing key: back it up, don't publish it (updates must be signed with the same key)
+keystore/
+# binaries belong in GitHub Releases, not in the repo
+*.apk
+*.exe
+*.idsig

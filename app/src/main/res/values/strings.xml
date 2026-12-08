@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Player Remote</string>
+    <string name="vlc">VLC</string>
+    <string name="kmplayer">KMPlayer</string>
+
+    <string name="no_bluetooth">This phone has no Bluetooth</string>
+    <string name="bt_off">Bluetooth is off — tap to turn on</string>
+    <string name="starting">Starting…</string>
+    <string name="connecting">Connecting…</string>
+    <string name="tap_to_connect">Not connected — tap to connect</string>
+    <string name="need_permission">Bluetooth permission is needed to work as a remote</string>
+
+    <string name="connect_title">Connect to PC</string>
+    <string name="pair_new">＋  Pair a new PC (Bluetooth)</string>
+    <string name="pc_bluetooth">💻  %1$s  ·  Bluetooth</string>
+    <string name="pc_wifi">💻  %1$s  ·  Wi‑Fi</string>
+    <string name="wifi_searching">Searching Wi‑Fi…</string>
+    <string name="wifi_none">No PC found on Wi‑Fi (receiver running? same network?)</string>
+    <string name="turn_on_bt">Turn on Bluetooth</string>
+    <string name="code_title">Pair with %1$s</string>
+    <string name="code_prompt">Enter the pairing code shown on %1$s.\n\nOn the PC: right-click the Player Remote tray icon → Connect a phone…</string>
+    <string name="code_rejected">That code didn\'t work. Check the code shown on %1$s (tray icon → Connect a phone…).</string>
+    <string name="code_invalid">The code has 8 letters and digits</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect %1$s</string>
+    <string name="pair_title">Pair from your PC</string>
+    <string name="pair_steps">Your phone is now visible for 2 minutes.\n\nOn the PC:\nSettings → Bluetooth &amp; devices → Add device → Bluetooth → choose \"%1$s\" and confirm the code on both screens.\n\nAfter that, the phone reconnects automatically whenever you open the app.</string>
+
+    <string name="pair_steps_receiver">Your phone is now visible for 2 minutes.\n\nOn the PC:\n1. Settings → Bluetooth &amp; devices → Add device → Bluetooth → choose \"%1$s\" and confirm the code on both screens.\n2. Run Player Remote (PlayerRemote.exe).\n\nThen tap the bar at the top and pick your PC.</string>
+    <string name="receiver_missing_title">Can\'t reach the PC</string>
+    <string name="receiver_missing">Make sure Player Remote is running on the PC (orange icon in the taskbar tray), then try again.\n\nFor Wi‑Fi, the phone and PC must be on the same network, and Windows Firewall must allow the receiver.</string>
+    <string name="connect_failed">Couldn\'t connect to the PC</string>
+
+    <!-- Advanced mode -->
+    <string name="advanced">Advanced controls</string>
+    <string name="advanced_title">Advanced</string>
+    <string name="edit_keys">Edit keys</string>
+    <string name="done">Done</string>
+    <string name="edit_hint">Tap a button to change its key</string>
+    <string name="not_set">tap to set</string>
+    <string name="sec_subtitles">Subtitles</string>
+    <string name="sec_audio">Audio</string>
+    <string name="sec_speed">Speed</string>
+    <string name="sec_jump">Big jump</string>
+    <string name="sec_playback">Playback</string>
+    <string name="sec_video">Video</string>
+    <string name="act_delay_minus">Delay −</string>
+    <string name="act_delay_plus">Delay +</string>
+    <string name="act_track">Track</string>
+    <string name="act_on_off">On / Off</string>
+    <string name="act_slower">Slower</string>
+    <string name="act_normal">Normal</string>
+    <string name="act_faster">Faster</string>
+    <string name="act_jump_back">Back</string>
+    <string name="act_jump_fwd">Forward</string>
+    <string name="act_stop">Stop</string>
+    <string name="act_aspect">Aspect</string>
+    <string name="act_snapshot">Snapshot</string>
+    <string name="key_dialog_title">%1$s · %2$s (%3$s)</string>
+    <string name="key_hint">e.g.  ]   Ctrl+E   Shift+Left</string>
+    <string name="key_help">Type the shortcut the player uses for this. Check it in the player\'s hotkey settings.\n\nModifiers: Ctrl, Shift, Alt\nKeys: letters, digits, - = [ ] ; \' , . / \\ `, Space, Enter, Esc, Tab, Left, Right, Up, Down, PgUp, PgDn, Home, End, Insert, Delete, F1–F12\n\nLeave empty to clear.</string>
+    <string name="key_invalid">Not a shortcut I understand</string>
+    <string name="save">Save</string>
+    <string name="reset_default">Default</string>
+
+    <string name="play_pause">Play / Pause</string>
+    <string name="rewind">Seek back</string>
+    <string name="forward">Seek forward</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="fullscreen">Fullscreen</string>
+    <string name="volume_down">Volume down</string>
+    <string name="volume_up">Volume up</string>
+    <string name="mute">Mute</string>
+    <string name="vol_pc">PC</string>
+    <string name="vol_player">Player</string>
+    <string name="player_volume_down">Player volume down</string>
+    <string name="player_volume_up">Player volume up</string>
+    <string name="player_mute">Player mute</string>
+    <string name="sec_player_volume">Player volume (bottom row)</string>
+    <string name="act_vol_down">Vol −</string>
+    <string name="act_vol_up">Vol +</string>
+    <string name="act_mute">Mute</string>
+</resources>
