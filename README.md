@@ -43,7 +43,7 @@ iPhone needs nothing to download. It uses the web remote served by the receiver.
 
 ## The PC receiver
 
-Run `pc-receiver\PlayerRemote.exe`. A blue icon appears in the tray. Right-click it for these options:
+On Windows, run `PlayerRemote.exe`. A blue icon appears in the tray. Right-click it for these options:
 
 - **Connect a phone…** opens a page with a **QR code** (for iPhone and browsers) and the **pairing code** (for the Android app's Wi‑Fi mode).
 - **Allow through Windows Firewall…** lets phones on your network reach the PC. Windows asks once for admin permission.
