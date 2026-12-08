@@ -2,6 +2,26 @@
 
 Minimal phone remote for **VLC** and **KMPlayer** on a Windows PC, **VLC** on Linux, and video apps on an **Android TV or tablet**.
 
+<p align="center">
+  <img src="docs/screenshots/phone.png" width="30%" alt="Android app: play, seek, previous, next, fullscreen and volume buttons">
+  <img src="docs/screenshots/phone-advanced.png" width="30%" alt="Advanced mode: subtitle, audio and speed buttons, each showing its key">
+  <img src="docs/screenshots/web.png" width="30%" alt="Web remote for iPhone and browsers, connected to a TV">
+</p>
+<p align="center"><em>Android app · Advanced mode · Web remote for iPhone and browsers (connected to a TV)</em></p>
+
+<details>
+<summary><b>More screenshots: connecting a phone to a PC or TV</b></summary>
+
+**On a PC:** scan the QR code or type the pairing code.
+
+<img src="docs/screenshots/connect.png" alt="Pairing page on the PC with a QR code and a pairing code">
+
+**On an Android TV or tablet:** the Player Remote TV app.
+
+<img src="docs/screenshots/tv.png" alt="Player Remote TV app with a QR code, a pairing code and settings">
+
+</details>
+
 | Phone | Connection | On the PC or TV |
 |---|---|---|
 | Android 9+, firmware has the Bluetooth keyboard (HID device) profile | Bluetooth: phone acts as a keyboard with media keys | None |
