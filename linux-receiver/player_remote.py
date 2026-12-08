@@ -370,8 +370,8 @@ class WebHandler(BaseHTTPRequestHandler):
                 and self.headers.get("Host") in (f"localhost:{WEB_PORT}", f"127.0.0.1:{WEB_PORT}")
                 and opened_by_this_user(self.client_address[1]))
 
-    def page(self, name, folder=WEB_DIR):
-        with open(os.path.join(folder, name), "rb") as f:
+    def page(self, name):
+        with open(os.path.join(WEB_DIR, name), "rb") as f:
             return f.read()
 
     def do_GET(self):
@@ -379,7 +379,7 @@ class WebHandler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             self.reply(200, self.page("remote.html"), "text/html; charset=utf-8")
         elif path == "/icon.png":
-            self.reply(200, self.page("icon.png", HERE), "image/png")
+            self.reply(200, self.page("icon.png"), "image/png")
         elif path in ("/connect", "/qrcode.js"):
             if not self.is_local():
                 self.reply(403, "Open this page on the PC itself.")

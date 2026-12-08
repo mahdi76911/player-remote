@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Player Remote TV</string>
+    <string name="notification">Ready for your phone</string>
+    <string name="ready">%1$s is ready. Pairing code:</string>
+    <string name="stopped">The receiver is off. Pairing code:</string>
+    <string name="no_network">Connect this device to your Wi‑Fi first. Pairing code:</string>
+    <string name="problem">Something went wrong: %1$s. Is another receiver running?</string>
+    <string name="how_browser">iPhone or any browser: scan the QR code, or open http://%1$s and enter the code.</string>
+    <string name="how_android">Android: open Player Remote, tap the top bar, pick this device and enter the code.</string>
+    <string name="qr">QR code for the web remote</string>
+    <string name="seek_access">Exact seeking</string>
+    <string name="seek_on">Exact seeking: on</string>
+    <string name="seek_off">Exact seeking: off</string>
+    <string name="seek_help">Seeking works without this, but the player decides how far it jumps. For exact 10‑second and 1‑minute jumps, allow notification access for Player Remote TV. It doesn\'t read your notifications.\n\nIf your device has no such setting, use adb on a PC:\nadb shell cmd notification allow_listener %1$s/%1$s.SeekAccess</string>
+    <string name="open_settings">Open settings</string>
+    <string name="no_screen">This device doesn\'t have that settings screen.</string>
+    <string name="boot_on">Start with this device: on</string>
+    <string name="boot_off">Start with this device: off</string>
+    <string name="pair">Make visible for Bluetooth pairing</string>
+    <string name="new_code">New pairing code</string>
+    <string name="new_code_confirm">Phones that are already paired over Wi‑Fi will need the new code.</string>
+    <string name="start">Turn on</string>
+    <string name="stop">Turn off</string>
+</resources>

@@ -11,16 +11,16 @@
     <string name="tap_to_connect">Not connected — tap to connect</string>
     <string name="need_permission">Bluetooth permission is needed to work as a remote</string>
 
-    <string name="connect_title">Connect to PC</string>
+    <string name="connect_title">Connect to PC or TV</string>
     <string name="pair_new">＋  Pair a new PC (Bluetooth)</string>
     <string name="pc_bluetooth">💻  %1$s  ·  Bluetooth</string>
     <string name="pc_wifi">💻  %1$s  ·  Wi‑Fi</string>
     <string name="wifi_searching">Searching Wi‑Fi…</string>
-    <string name="wifi_none">No PC found on Wi‑Fi (receiver running? same network?)</string>
+    <string name="wifi_none">No PC or TV found on Wi‑Fi (receiver running? same network?)</string>
     <string name="turn_on_bt">Turn on Bluetooth</string>
     <string name="code_title">Pair with %1$s</string>
-    <string name="code_prompt">Enter the pairing code shown on %1$s.\n\nOn the PC: right-click the Player Remote tray icon → Connect a phone…</string>
-    <string name="code_rejected">That code didn\'t work. Check the code shown on %1$s (tray icon → Connect a phone…).</string>
+    <string name="code_prompt">Enter the pairing code shown on %1$s.\n\nOn a PC: right-click the Player Remote tray icon → Connect a phone…\nOn a TV or tablet: open Player Remote TV</string>
+    <string name="code_rejected">That code didn\'t work. Check the code shown on %1$s (PC: tray icon → Connect a phone…, TV: open Player Remote TV).</string>
     <string name="code_invalid">The code has 8 letters and digits</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect %1$s</string>
@@ -28,9 +28,9 @@
     <string name="pair_steps">Your phone is now visible for 2 minutes.\n\nOn the PC:\nSettings → Bluetooth &amp; devices → Add device → Bluetooth → choose \"%1$s\" and confirm the code on both screens.\n\nAfter that, the phone reconnects automatically whenever you open the app.</string>
 
     <string name="pair_steps_receiver">Your phone is now visible for 2 minutes.\n\nOn the PC:\n1. Settings → Bluetooth &amp; devices → Add device → Bluetooth → choose \"%1$s\" and confirm the code on both screens.\n2. Run Player Remote (PlayerRemote.exe).\n\nThen tap the bar at the top and pick your PC.</string>
-    <string name="receiver_missing_title">Can\'t reach the PC</string>
-    <string name="receiver_missing">Make sure Player Remote is running on the PC (orange icon in the taskbar tray), then try again.\n\nFor Wi‑Fi, the phone and PC must be on the same network, and Windows Firewall must allow the receiver.</string>
-    <string name="connect_failed">Couldn\'t connect to the PC</string>
+    <string name="receiver_missing_title">Can\'t connect</string>
+    <string name="receiver_missing">Make sure Player Remote is running on the PC (blue icon in the taskbar tray), or Player Remote TV on the TV or tablet, then try again.\n\nFor Wi‑Fi, both devices must be on the same network, and the PC\'s firewall must allow the receiver.</string>
+    <string name="connect_failed">Couldn\'t connect</string>
 
     <!-- Advanced mode -->
     <string name="advanced">Advanced controls</string>

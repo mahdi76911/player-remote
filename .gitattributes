@@ -3,3 +3,5 @@
 *.cmd text eol=crlf
 *.py text eol=lf
 linux-receiver/* text=auto eol=lf
+*.ico binary
+*.png binary

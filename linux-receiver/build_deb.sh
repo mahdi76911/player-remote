@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 umask 022
 
-VERSION=1.1.0
+VERSION=1.2.0
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || date +%s)}
 ROOT=$(mktemp -d)
 trap 'rm -rf "$ROOT"' EXIT
@@ -12,8 +12,8 @@ chmod 755 "$ROOT"
 LIB="$ROOT/usr/lib/player-remote"
 
 install -Dm755 player_remote.py "$LIB/player_remote.py"
-install -Dm644 -t "$LIB" player-remote.svg icon.png
-install -Dm644 -t "$LIB/web" ../pc-receiver/web/{remote.html,connect.html,qrcode.js}
+install -Dm644 -t "$LIB" player-remote.svg
+install -Dm644 -t "$LIB/web" ../pc-receiver/web/{remote.html,connect.html,qrcode.js,icon.png}
 mkdir -p "$ROOT/usr/bin" "$ROOT/usr/lib/modules-load.d" "$ROOT/DEBIAN"
 ln -s ../lib/player-remote/player_remote.py "$ROOT/usr/bin/player-remote"
 echo uinput > "$ROOT/usr/lib/modules-load.d/player-remote.conf"

@@ -14,7 +14,7 @@
 <style>
   :root {
     --bg: #0E0F13; --surface: #1A1C22; --surface-high: #2B2E37; --ripple: rgba(255,255,255,.12);
-    --text: #F2F3F5; --muted: #8A8F9C; --accent: #FF8A3D; --on-accent: #1A0E05;
+    --text: #F2F3F5; --muted: #8A8F9C; --accent: #3B9DFF; --on-accent: #06121F;
     --ok: #3DDC84; --wait: #FFC247; --off: #5A5F6B; --bad: #FF5A5F;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -51,7 +51,7 @@
   .transport { display: flex; align-items: center; gap: 26px; }
   .mid { width: 76px; height: 76px; padding: 22px; }
   .big { width: 124px; height: 124px; padding: 36px; background: var(--accent); color: var(--on-accent); }
-  .big.down { background: #E8762C; }
+  .big.down { background: #2B86E0; }
   .secondary { display: flex; gap: 40px; margin-top: 40px; }
   .small { width: 60px; height: 60px; padding: 17px; color: var(--muted); }
 
@@ -81,6 +81,9 @@
   .vol { display: flex; align-items: center; height: 58px; padding: 5px; margin-top: 8px; }
   .vol .lbl { width: 72px; flex: none; text-align: center; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .vol button { flex: 1; height: 100%; border-radius: 22px; padding: 14px; transition: transform .08s, background .15s; }
+
+  /* Android TV / tablet receiver: only media controls work there */
+  .tv .top, .tv #fs, .tv #adv, .tv .player-vol { display: none; }
 
   .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
   .sheet[hidden] { display: none; }
@@ -124,12 +127,12 @@
   </section>
 
   <div class="pill vol">
-    <span class="lbl">PC</span>
+    <span class="lbl" id="volLabel">PC</span>
     <button id="volDown" aria-label="PC volume down"><svg viewBox="0 0 24 24"><path d="M18.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM5,9v6h4l5,5V4L9,9H5z"/></svg></button>
     <button id="mute" aria-label="PC mute"><svg viewBox="0 0 24 24"><path d="M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v2.21l2.45,2.45c0.03,-0.2 0.05,-0.41 0.05,-0.63zM19,12c0,0.94 -0.2,1.82 -0.54,2.64l1.51,1.51C20.63,14.91 21,13.5 21,12c0,-4.28 -2.99,-7.86 -7,-8.77v2.06c2.89,0.86 5,3.54 5,6.71zM4.27,3L3,4.27 7.73,9H3v6h4l5,5v-6.73l4.25,4.25c-0.67,0.52 -1.42,0.93 -2.25,1.18v2.06c1.38,-0.31 2.63,-0.95 3.69,-1.81L19.73,21 21,19.73l-9,-9L4.27,3zM12,4L9.91,6.09 12,8.18V4z"/></svg></button>
     <button id="volUp" aria-label="PC volume up"><svg viewBox="0 0 24 24"><path d="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z"/></svg></button>
   </div>
-  <div class="pill vol">
+  <div class="pill vol player-vol">
     <span class="lbl">Player</span>
     <button id="pVolDown" aria-label="Player volume down"><svg viewBox="0 0 24 24"><path d="M18.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM5,9v6h4l5,5V4L9,9H5z"/></svg></button>
     <button id="pMute" aria-label="Player mute"><svg viewBox="0 0 24 24"><path d="M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v2.21l2.45,2.45c0.03,-0.2 0.05,-0.41 0.05,-0.63zM19,12c0,0.94 -0.2,1.82 -0.54,2.64l1.51,1.51C20.63,14.91 21,13.5 21,12c0,-4.28 -2.99,-7.86 -7,-8.77v2.06c2.89,0.86 5,3.54 5,6.71zM4.27,3L3,4.27 7.73,9H3v6h4l5,5v-6.73l4.25,4.25c-0.67,0.52 -1.42,0.93 -2.25,1.18v2.06c1.38,-0.31 2.63,-0.95 3.69,-1.81L19.73,21 21,19.73l-9,-9L4.27,3zM12,4L9.91,6.09 12,8.18V4z"/></svg></button>
@@ -139,8 +142,8 @@
 
 <div class="sheet" id="pairSheet" hidden>
   <form class="card" id="pairForm">
-    <h2>Pair with your PC</h2>
-    <p>On the PC, right-click the orange <b>Player Remote</b> tray icon → <b>Connect a phone…</b> and scan the QR code with the camera.</p>
+    <h2>Pair with your PC or TV</h2>
+    <p>On the PC, click the blue <b>Player Remote</b> tray icon → <b>Connect a phone…</b>. On a TV or tablet, open <b>Player Remote TV</b>. Then scan the QR code with the camera.</p>
     <p>Or type the pairing code shown there:</p>
     <input id="pairInput" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div class="err" id="pairErr"></div>
@@ -253,6 +256,12 @@ function hello() {
   if (state !== "online") setStatus("connecting");
   api("/api/hello").then(function (r) { return r.json(); }).then(function (j) {
     pcName = j.name;
+    if (j.tv) {
+      profile = 0; advanced = false;
+      document.body.classList.add("tv");
+      $("volLabel").textContent = "Volume";
+      renderTop();
+    }
     overrides = j.keys || {};
     setStatus("online");
     renderAdvanced();
@@ -274,7 +283,7 @@ function setStatus(s) {
   state = s;
   var dot = { online: "var(--ok)", connecting: "var(--wait)", offline: "var(--off)", badcode: "var(--bad)", blocked: "var(--bad)", nocode: "var(--off)" }[s];
   var text = {
-    online: pcName, connecting: "Connecting…", offline: "Can't reach the PC — tap to retry",
+    online: pcName, connecting: "Connecting…", offline: "Can't connect — tap to retry",
     badcode: "Pairing code changed — tap to pair", blocked: "Too many wrong codes — wait a minute", nocode: "Not paired — tap to pair"
   }[s];
   $("dot").style.background = dot;
@@ -438,7 +447,7 @@ $("pairForm").addEventListener("submit", function (e) {
   store("k", code);
   history.replaceState(null, "", "#k=" + code); // so "Add to Home Screen" keeps it
   api("/api/hello").then(function () { $("pairSheet").hidden = true; $("pairInput").blur(); hello(); })
-    .catch(function () { $("pairErr").textContent = state === "offline" ? "Can't reach the PC. Same Wi-Fi?" : "That code didn't work."; });
+    .catch(function () { $("pairErr").textContent = state === "offline" ? "Can't connect. Same Wi-Fi?" : "That code didn't work."; });
 });
 
 renderTop();

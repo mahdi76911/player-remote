@@ -24,7 +24,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Player Remote")]
 [assembly: System.Reflection.AssemblyProduct("Player Remote")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 namespace BtRemote
 {
@@ -246,7 +246,7 @@ namespace BtRemote
             menu.Items.Add(startup);
             menu.Items.Add("Exit", null, delegate { Quit(); });
 
-            tray = new NotifyIcon { Icon = Icon.FromHandle(IconBitmap(32, false).GetHicon()), Text = "Player Remote", ContextMenuStrip = menu, Visible = true };
+            tray = new NotifyIcon { Icon = Icon.FromHandle(IconBitmap(32, true).GetHicon()), Text = "Player Remote", ContextMenuStrip = menu, Visible = true };
             tray.DoubleClick += delegate { OpenConnectPage(); };
 
             Hub.Changed += () => ui.Post(delegate { ShowStatus(); }, null);
@@ -305,23 +305,35 @@ namespace BtRemote
             }
         }
 
-        /// <summary>Orange disc with a play/pause glyph, same as the phone app icon.</summary>
-        static Bitmap IconBitmap(int size, bool background)
+        /// <summary>
+        /// Blue disc. receiver: a screen, for the tray (same as receiver.ico).
+        /// Otherwise play/pause on a dark background, like the phone app, for the web remote.
+        /// </summary>
+        static Bitmap IconBitmap(int size, bool receiver)
         {
             var bmp = new Bitmap(size, size);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                g.Clear(background ? Color.FromArgb(0x0E, 0x0F, 0x13) : Color.Transparent);
+                g.Clear(receiver ? Color.Transparent : Color.FromArgb(0x0E, 0x0F, 0x13));
                 g.ScaleTransform(size / 32f, size / 32f);
-                float inset = background ? 5 : 1;
-                using (var orange = new SolidBrush(Color.FromArgb(0xFF, 0x8A, 0x3D)))
-                    g.FillEllipse(orange, inset, inset, 32 - 2 * inset, 32 - 2 * inset);
-                using (var dark = new SolidBrush(Color.FromArgb(0x1A, 0x0E, 0x05)))
+                float inset = receiver ? 1 : 5;
+                using (var blue = new SolidBrush(Color.FromArgb(0x3B, 0x9D, 0xFF)))
+                using (var dark = new SolidBrush(Color.FromArgb(0x06, 0x12, 0x1F)))
                 {
-                    g.FillPolygon(dark, new[] { new PointF(8, 11), new PointF(8, 21), new PointF(15, 16) });
-                    g.FillRectangle(dark, 17, 11, 2.6f, 10);
-                    g.FillRectangle(dark, 21.4f, 11, 2.6f, 10);
+                    g.FillEllipse(blue, inset, inset, 32 - 2 * inset, 32 - 2 * inset);
+                    if (receiver)
+                    {
+                        g.FillRectangle(dark, 7, 9, 18, 12.5f);
+                        g.FillPolygon(blue, new[] { new PointF(13.5f, 11.6f), new PointF(13.5f, 18.9f), new PointF(19.5f, 15.25f) });
+                        g.FillRectangle(dark, 12, 23, 8, 1.8f);
+                    }
+                    else
+                    {
+                        g.FillPolygon(dark, new[] { new PointF(8, 11), new PointF(8, 21), new PointF(15, 16) });
+                        g.FillRectangle(dark, 17, 11, 2.6f, 10);
+                        g.FillRectangle(dark, 21.4f, 11, 2.6f, 10);
+                    }
                 }
             }
             return bmp;
@@ -330,7 +342,7 @@ namespace BtRemote
         /// <summary>Home-screen icon for the browser remote.</summary>
         public static byte[] IconPng(int size)
         {
-            using (var bmp = IconBitmap(size, true))
+            using (var bmp = IconBitmap(size, false))
             using (var m = new MemoryStream())
             {
                 bmp.Save(m, ImageFormat.Png);
