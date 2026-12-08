@@ -81,11 +81,11 @@
 
   <details>
     <summary>Phone can't connect?</summary>
-    <p><b>Windows Firewall:</b> the first time, Windows asks whether Player Remote may use the network. Allow it.
+    <p id="fwHelp"><b>Windows Firewall:</b> the first time, Windows asks whether Player Remote may use the network. Allow it.
       If your Wi‑Fi is set to <b>Public</b>, tick Public too, or set the network to <b>Private</b> in
       Settings → Network &amp; Internet → Wi‑Fi → your network.</p>
     <p><b>Wrong address:</b> if the PC has several network adapters, try another address above the link.</p>
-    <p><b>No router?</b> Turn on Settings → Network &amp; Internet → Mobile hotspot and connect the phone to it.</p>
+    <p id="hotspotHelp"><b>No router?</b> Turn on Settings → Network &amp; Internet → Mobile hotspot and connect the phone to it.</p>
   </details>
 
   <div class="actions">
@@ -122,6 +122,11 @@
   document.querySelectorAll(".pcname").forEach(function (e) { e.textContent = DATA.name; });
   document.getElementById("code").textContent = DATA.code;
   render();
+
+  if (DATA.linux) {
+    document.getElementById("fwHelp").innerHTML = "<b>Firewall:</b> if you use ufw, run <b>sudo ufw allow PlayerRemote</b> in a terminal.";
+    document.getElementById("hotspotHelp").innerHTML = "<b>No router?</b> Turn on the Wi‑Fi hotspot in your network settings and connect the phone to it.";
+  }
 
   document.getElementById("fw").hidden = DATA.firewall;
   document.getElementById("fwBtn").onclick = function () {

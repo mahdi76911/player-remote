@@ -1,0 +1,4 @@
+[PlayerRemote]
+title=Player Remote
+description=Phone remote for VLC
+ports=8765,8766/tcp|8767/udp

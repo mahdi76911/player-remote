@@ -10,3 +10,5 @@ keystore/
 *.apk
 *.exe
 *.idsig
+*.deb
+__pycache__/

@@ -1,23 +1,24 @@
 # Player Remote
 
-Minimal phone remote for **VLC** and **KMPlayer** on a Windows PC.
+Minimal phone remote for **VLC** and **KMPlayer** on a Windows PC, and for **VLC** on Linux.
 
 | Phone | Connection | PC software |
 |---|---|---|
 | Android 9+, firmware has the Bluetooth keyboard (HID device) profile | Bluetooth: phone acts as a keyboard with media keys | None |
-| Any other Android 9+ phone | Bluetooth or Wi‑Fi to the receiver | `PlayerRemote.exe` |
-| **iPhone**, or any phone or tablet with a browser | Wi‑Fi: web remote served by the receiver | `PlayerRemote.exe` |
+| Any other Android 9+ phone | Bluetooth or Wi‑Fi to the receiver | Receiver (Windows or Linux) |
+| **iPhone**, or any phone or tablet with a browser | Wi‑Fi: web remote served by the receiver | Receiver (Windows or Linux) |
 
 The app picks the Bluetooth mode automatically. The connect list shows both Bluetooth and Wi‑Fi PCs.
 
 ## Download
 
-Get both files from [Releases](https://github.com/mahdi76911/player-remote/releases/latest):
+Get the app and the receiver for your PC from [Releases](https://github.com/mahdi76911/player-remote/releases/latest):
 
 - **`PlayerRemote.apk`**: the Android app. Allow "Install unknown apps" for your browser or file manager when asked.
-- **`PlayerRemote.exe`**: the PC receiver. No installer; put it anywhere and run it. It isn't code-signed, so Windows SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
+- **`PlayerRemote.exe`**: the receiver for Windows. No installer; put it anywhere and run it. It isn't code-signed, so Windows SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
+- **`player-remote_1.1.0_all.deb`**: the receiver for Ubuntu, Debian, Mint and similar. See [Linux](#linux).
 
-iPhone needs nothing to download. It uses the web remote served by `PlayerRemote.exe`.
+iPhone needs nothing to download. It uses the web remote served by the receiver.
 
 ## The PC receiver
 
@@ -36,6 +37,18 @@ Everything over Wi‑Fi requires the pairing code. The connect page can make a n
 | UDP 8767 | Android app finding the PC |
 
 The phone and PC must be on the same network. With no router, turn on Windows **Mobile hotspot** and connect the phone to it.
+
+## Linux
+
+```bash
+sudo apt install ./player-remote_1.1.0_all.deb
+```
+
+Open **Player Remote** from your apps menu. It shows the page with the QR code and pairing code; open it again any time to get back to that page. The tray icon has **Start at login** and **Exit**. If your desktop has no tray (plain GNOME), right-click the app's icon → **Stop Player Remote**.
+
+- Works on X11 and Wayland. It presses keys through a virtual keyboard, so the package lets the user logged in at the screen use `/dev/uinput` (Steam does the same).
+- If you use the `ufw` firewall: `sudo ufw allow PlayerRemote`.
+- Letter shortcuts assume a QWERTY-style layout. On others (e.g. AZERTY), change them with **Edit keys**.
 
 ## Setup
 
@@ -76,7 +89,7 @@ Tap the sliders button next to the player switch. You get extra controls, each s
 
 Not every default is confirmed for every player version. To change one, tap **Edit keys**, tap the button, and type the shortcut, e.g. `Alt+L` or `]`. Each player keeps its own key settings. "–" means there's no default; tap the button to set one.
 
-Where key changes are saved: the Android app keeps them on the phone. The web remote saves them on the PC (`%APPDATA%\BTRemote\settings.txt`), so every browser sees the same keys.
+Where key changes are saved: the Android app keeps them on the phone. The web remote saves them on the PC (`%APPDATA%\BTRemote\settings.txt`, or `~/.config/player-remote/` on Linux), so every browser sees the same keys.
 
 Keystrokes go to the window that has focus, so click the player window once before you start.
 
@@ -90,13 +103,16 @@ Keystrokes go to the window that has focus, so click the player window once befo
 
 ## Troubleshooting
 
-The receiver writes a log to `%TEMP%\PlayerRemote.log`. It records the status and every command it receives.
+**Windows:** the receiver writes a log to `%TEMP%\PlayerRemote.log`. It records the status and every command it receives.
+
+**Linux:** run `player-remote --quit`, then `player-remote` in a terminal to see its messages.
 
 ## Build
 
 ```bash
 ./build_apk.sh                    # APK: Git Bash, uses SDK build-tools 30.0.3 + JDK 11, no internet
-pc-receiver\build_receiver.cmd    # Receiver: uses the C# compiler built into Windows
+pc-receiver\build_receiver.cmd    # Windows receiver: uses the C# compiler built into Windows
+linux-receiver/build_deb.sh       # Linux receiver: needs only dpkg-deb
 ```
 
 The Gradle files are for opening the project in Android Studio. Gradle needs to reach `dl.google.com` to download its dependencies.

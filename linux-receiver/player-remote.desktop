@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Player Remote
+Comment=Control VLC on this PC from your phone
+Exec=player-remote
+Icon=player-remote
+Categories=AudioVideo;Video;
+Keywords=vlc;remote;phone;
+Actions=quit;
+
+[Desktop Action quit]
+Name=Stop Player Remote
+Exec=player-remote --quit

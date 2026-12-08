@@ -1,3 +1,5 @@
 # Shell scripts must keep LF line endings or bash fails on a Windows checkout
 *.sh text eol=lf
 *.cmd text eol=crlf
+*.py text eol=lf
+linux-receiver/* text=auto eol=lf

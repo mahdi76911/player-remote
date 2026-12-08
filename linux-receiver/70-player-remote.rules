@@ -1,0 +1,2 @@
+# Lets the user logged in at this PC's screen create a virtual keyboard (same approach as Steam).
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"
